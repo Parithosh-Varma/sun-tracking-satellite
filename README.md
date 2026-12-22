@@ -3,13 +3,18 @@
 A 3D-printable sci-fi satellite for the desk. Its two solar wings are designed to turn and follow the brightest light, around a glowing eye with a camera in the middle.
 
 <p align="center">
-  <img src="render/satellite-space.png" width="640" alt="Design render of the satellite above the Earth">
-  <br><em>Design render (Blender) of the real CAD parts, not a photo of a finished build</em>
+  <img src="media/concept-space.jpg" width="820" alt="Concept image of the satellite above the Earth">
+  <br><em>AI-enhanced concept image based on my CAD model, not a photo. The foil, wiring and glass lens are artistic additions.</em>
 </p>
 
 **Status:** designed, programmed and simulated. Nothing is printed or wired yet. It is a ground model, not a satellite for launch.
 
 ## Design
+
+<p align="center">
+  <img src="render/satellite-space.png" width="640" alt="Design render of the satellite above the Earth">
+  <br><em>Design render (Blender) of the actual CAD parts</em>
+</p>
 
 <p align="center"><img src="render/satellite-desk.png" width="560" alt="The satellite on its stand"></p>
 
@@ -113,4 +118,4 @@ The model assumes SG90 servos, 68 x 37 mm solar cells and a 37 mm LED ring. Meas
 | `simulation/` | Firmware and Wokwi circuit |
 | `test/` | Runs the firmware's tracking code against a simulated lamp |
 | `render/` | Blender scripts, renders and the three early concepts |
-| `media/` | CAD and simulation screenshots |
+| `media/` | Concept image, CAD and simulation screenshots |
