@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const AXLE = 40, FOLD_X = 174.5, FOLD_Z = 43;       // mm, from cad/satellite.fs
+const AXLE = 40, FOLD_X = 174.5, FOLD_Z = 43, JOINT_X = 75;       // mm, from cad/satellite.fs
 
 function canvasTexture(w, h, draw, srgb) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -194,13 +194,18 @@ export async function makeSatellite(manager) {
   body.add(model);
 
   const wings = [1, -1].map(side => {
-    const turn = new THREE.Group(), fold = new THREE.Group();
+    // turn: the real servo axle. joint: swing and tilt, which only exist on this page. fold: the hinge.
+    const turn = new THREE.Group(), joint = new THREE.Group(), panel = new THREE.Group(), fold = new THREE.Group();
+    joint.position.x = JOINT_X * side; panel.position.x = -JOINT_X * side; joint.add(panel); turn.add(joint);
     turn.position.set(0, 0, AXLE);
     fold.position.set(FOLD_X * side, 0, FOLD_Z - AXLE);
-    turn.add(fold); model.add(turn);
+    panel.add(fold); model.add(turn);
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(.95, .95, 72, 12), steel);
-    pin.position.copy(fold.position); turn.add(pin);
-    return { side, turn, fold };
+    pin.position.copy(fold.position); panel.add(pin);
+    // glowing line along the axis being used
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 8), new THREE.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0, depthTest: false }));
+    line.position.x = JOINT_X * side; line.renderOrder = 5; line.visible = false; model.add(line); line.position.z = AXLE;
+    return { side, turn, joint, panel, fold, line, facing: new THREE.Quaternion() };
   });
 
   const parts = [];
@@ -221,7 +226,7 @@ export async function makeSatellite(manager) {
     m.castShadow = m.receiveShadow = true;
     const w = wings[/-r(-|$)/.test(low) ? 0 : 1];
     if (/outer/.test(low)) { m.position.set(-FOLD_X * w.side, 0, -FOLD_Z); w.fold.add(m); }
-    else if (/wing|inner/.test(low)) { m.position.z = -AXLE; w.turn.add(m); }
+    else if (/wing|inner/.test(low)) { m.position.z = -AXLE; (/hub/.test(low) ? w.turn : w.panel).add(m); }
     else model.add(m);
   }
 
@@ -250,21 +255,37 @@ export async function makeSatellite(manager) {
   }
   for (const w of wings) for (const y of [-34, -21.3, -7.1, 7.1, 21.3, 34]) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.25, 1.1, 24), steel);
-    m.position.set(w.fold.position.x, y, w.fold.position.z); m.castShadow = true; w.turn.add(m);
+    m.position.set(w.fold.position.x, y, w.fold.position.z); m.castShadow = true; w.panel.add(m);
   }
 
   const lamp = new THREE.PointLight(0xffffff, 0, 3, 2);
   lamp.position.z = 104; model.add(lamp);
 
-  const Y = new THREE.Vector3(0, 1, 0);
+  const Y = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), RAD = Math.PI / 180;
   return {
     body, parts: parts.length,
-    // servo: wing angle in degrees, 90 = forward. fold: 0 open, 180 shut.
-    pose(servo, fold) {
-      for (const w of wings) {
-        w.turn.rotation.x = -(servo - 90) * Math.PI / 180;
-        w.fold.quaternion.setFromAxisAngle(Y, -w.side * fold * Math.PI / 180);
-      }
+    // One entry per wing, right then left, in degrees. twist: 0 faces forward, + turns the cells up.
+    // swing: + moves the tip forward. tilt: + moves the tip up. fold: 0 open, 180 shut.
+    pose(angles, fold) {
+      wings.forEach((w, i) => {
+        const { twist, swing, tilt } = angles[i];
+        w.turn.rotation.x = -twist * RAD;
+        w.joint.rotation.set(0, -w.side * swing * RAD, w.side * tilt * RAD);
+        w.fold.quaternion.setFromAxisAngle(Y, -w.side * fold * RAD);
+      });
+    },
+    // How squarely each wing's inner and outer cells face a direction given in the body's frame, 0 to 1
+    facing(dir, i) {
+      const w = wings[i], q = w.facing.copy(w.turn.quaternion).multiply(w.joint.quaternion);
+      const inner = Math.max(0, N.set(0, 0, 1).applyQuaternion(q).dot(dir));
+      return [inner, Math.max(0, N.set(0, 0, 1).applyQuaternion(w.fold.quaternion).applyQuaternion(q).dot(dir))];
+    },
+    showAxis(i, axis, strength) {
+      const l = wings[i].line; l.visible = strength > .01; l.material.opacity = strength * .85;
+      l.scale.y = axis === 'twist' ? 460 : 150;
+      l.position.x = (axis === 'twist' ? 180 : JOINT_X) * wings[i].side;
+      l.quaternion.setFromUnitVectors(Y, N.set(axis === 'twist' ? 1 : 0, axis === 'swing' ? 1 : 0, axis === 'tilt' ? 1 : 0));
+      if (axis !== 'twist') l.quaternion.premultiply(wings[i].turn.quaternion);
     },
     light(color, power) { glow.emissive.copy(color); glow.emissiveIntensity = power * 1.15; lamp.color.copy(color); lamp.intensity = power * .05; },
   };

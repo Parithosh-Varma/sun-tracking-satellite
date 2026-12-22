@@ -64,7 +64,9 @@ c++ -std=c++17 -I test/stubs test/test_tracking.cpp -o /tmp/track && /tmp/track
   <br><em>The interactive page, running live in a browser</em>
 </p>
 
-The page uses the real CAD parts, and its wings run the tracking logic from the firmware, translated to JavaScript. Drag to look around, turn the satellite or move the sun, and compare the light on tracking wings with fixed ones.
+**[Open the live page](https://sun-tracking-satellite.pages.dev)**
+
+The page uses the real CAD parts, and its wings run the tracking logic from the firmware, translated to JavaScript and extended to a full circle. Drag to look around, turn the satellite or move the sun, and compare the light on tracking wings with fixed ones.
 
 ```bash
 python3 -m http.server 8000 --directory web
@@ -76,11 +78,19 @@ Then open <http://localhost:8000>. It needs an internet connection, because thre
 |---|---|
 | W A S D, Q E | Turn the satellite |
 | Arrows | Move the sun |
-| T, F | Sun tracking, fold the wings |
+| T, F, G | Sun tracking, fold the wings, free spin |
+| M, L | Move each wing, real wing limits |
 | C, P | Eye camera, take a photo |
+| O | Real time |
 | Space, R, H | Pause the orbit, reset, hide the controls |
 
-The rivets, wiring, foil and lens are added for looks. Sizes, distances and orbit speed are not to scale, and the percentages are simulated.
+The orbit normally takes 2 minutes. **Real time** slows it to 92 minutes, as in a typical low orbit, and slows every movement to a small satellite's pace: 2 degrees per second for turning the body and wings, and 30 seconds to fold the wings. (The desk model's own servos are faster, up to 45 degrees per second.)
+
+**The wings turn a full 360 degrees on this page**, so they can follow the sun even while the camera faces Earth. The real wings turn 160 degrees, because of the servos and the wires through the axle. **Real limits**, under Move wings, shows that. **Free spin** just spins them for show.
+
+**Move wings** gives each wing its own axis and angle: twist (along the wing), swing (forward and back) or tilt (up and down). The limits come from a collision check of the CAD parts. Only twist exists on the real satellite.
+
+The rivets, wiring, foil and lens are added for looks. Sizes and distances are not to scale, and the percentages are simulated.
 
 Earth pictures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, from NASA imagery) and [three-globe](https://github.com/vasturiano/three-globe).
 
