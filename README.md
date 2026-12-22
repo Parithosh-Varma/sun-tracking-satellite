@@ -7,6 +7,8 @@ A 3D-printable sci-fi satellite for the desk. Its two solar wings are designed t
   <br><em>AI-enhanced concept image based on my CAD model, not a photo. The foil, wiring and glass lens are artistic additions.</em>
 </p>
 
+**[Fly it yourself](#fly-it-in-your-browser):** steer the satellite, move the sun and look through its camera in 3D.
+
 **Status:** designed, programmed and simulated. Nothing is printed or wired yet. It is a ground model, not a satellite for launch.
 
 ## Design
@@ -54,6 +56,33 @@ c++ -std=c++17 -I test/stubs test/test_tracking.cpp -o /tmp/track && /tmp/track
 **Try the circuit:** make an ESP32 project on [Wokwi](https://wokwi.com), paste in `simulation/sketch.ino` and `simulation/diagram.json`, and add the libraries in `simulation/libraries.txt`. Press Play, click a light sensor and change its brightness. Send `t` in the serial monitor to switch tracking off.
 
 <p align="center"><img src="media/sim-wokwi.png" width="560" alt="The circuit running in Wokwi"></p>
+
+## Fly it in your browser
+
+<p align="center">
+  <img src="media/web-sunset.png" width="820" alt="The interactive 3D page, with the sun setting behind the Earth">
+  <br><em>The interactive page, running live in a browser</em>
+</p>
+
+The page uses the real CAD parts, and its wings run the tracking logic from the firmware, translated to JavaScript. Drag to look around, turn the satellite or move the sun, and compare the light on tracking wings with fixed ones.
+
+```bash
+python3 -m http.server 8000 --directory web
+```
+
+Then open <http://localhost:8000>. It needs an internet connection, because three.js, the font and the Earth pictures load from the web.
+
+| Key | Does |
+|---|---|
+| W A S D, Q E | Turn the satellite |
+| Arrows | Move the sun |
+| T, F | Sun tracking, fold the wings |
+| C, P | Eye camera, take a photo |
+| Space, R, H | Pause the orbit, reset, hide the controls |
+
+The rivets, wiring, foil and lens are added for looks. Sizes, distances and orbit speed are not to scale, and the percentages are simulated.
+
+Earth pictures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, from NASA imagery) and [three-globe](https://github.com/vasturiano/three-globe).
 
 ## Electronics
 
@@ -117,5 +146,6 @@ The model assumes SG90 servos, 68 x 37 mm solar cells and a 37 mm LED ring. Meas
 | `stl/` | Printable parts |
 | `simulation/` | Firmware and Wokwi circuit |
 | `test/` | Runs the firmware's tracking code against a simulated lamp |
+| `web/` | Interactive 3D page; `build_model.py` repacks the CAD parts for it |
 | `render/` | Blender scripts, renders and the three early concepts |
-| `media/` | Concept image, CAD and simulation screenshots |
+| `media/` | Concept image, and CAD, simulation and web page screenshots |

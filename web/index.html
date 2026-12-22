@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fly the satellite</title>
+<meta name="description" content="Interactive 3D model of a sun-tracking satellite. Steer it, move the sun and look through its camera.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23345a9c' d='M0 11h9v10H0zM23 11h9v10h-9z'/%3E%3Cpath fill='%23dfe3e7' d='M16 5l9.500 5.500v11L16 27l-9.500-5.500v-11z'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2312b8e0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f3f5f7;--soft:#b4bcc6;--line:rgb(255 255 255/.16);--glass:rgb(12 15 20/.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+header{position:fixed;top:max(20px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));max-width:min(380px,58vw);pointer-events:none;text-shadow:0 0 3px #000,0 1px 14px #000}
+h1{font-size:26px;line-height:1.1;font-weight:600;margin:0 0 6px}
+#status{margin:0;color:var(--soft)}
+#power{position:fixed;top:max(20px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));width:254px;padding:10px 12px 0;margin:-10px -12px 0 0;background:rgb(12 15 20/.5);border-radius:12px;pointer-events:none}
+#power p{margin:0;display:flex;justify-content:space-between;font-size:15px}
+#power b{font-weight:600;font-variant-numeric:tabular-nums}
+#power div{height:4px;background:rgb(255 255 255/.18);margin:4px 0 12px;border-radius:2px;overflow:hidden}
+#power i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+#power .fixed{color:var(--soft)}#power .fixed+div i{background:#8d97a3}
+footer{position:fixed;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 24px)}
+.group{display:flex;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:3px}
+.group span{padding:0 6px 0 12px;color:var(--soft);font-size:15px}
+button{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-radius:9px;min-height:42px;padding:0 13px;cursor:pointer;white-space:nowrap}
+button:hover{background:rgb(255 255 255/.12)}
+button[aria-pressed=true]{background:var(--ink);color:#0c0f14}
+button:focus-visible{outline:2px solid #7fe9ff;outline-offset:2px}
+#keys{position:fixed;left:max(24px,env(safe-area-inset-left));top:50%;translate:0 -50%;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0;display:grid;grid-template-columns:auto auto;gap:6px 18px;font-size:15px}
+#keys .credit{grid-column:1/-1;font-size:13px;max-width:220px;padding-top:8px}#keys a{color:inherit}#keys[hidden]{display:none}#keys dt{font-weight:600}#keys dd{margin:0;color:var(--soft)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#000;transition:opacity .8s;text-align:center;padding:24px}
+#load.done{opacity:0;pointer-events:none}
+#load progress{width:220px;height:4px;appearance:none;border:0}
+#load progress::-webkit-progress-bar{background:#2a2f36}#load progress::-webkit-progress-value{background:var(--ink)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+.quiet header,.quiet #power,.quiet footer,.quiet #keys{display:none}
+@media(max-width:760px){
+  header{left:16px;max-width:54vw}h1{font-size:21px}#status{font-size:15px}
+  #power{right:16px;width:38vw;margin-right:-6px}footer{gap:6px}button{padding:0 11px;min-height:44px}
+  .keyhint{display:none}.group span{padding:0 4px 0 9px}
+}
+@media(max-height:480px){h1{font-size:18px}footer{gap:6px}button{min-height:38px}}
+</style>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Satellite above the Earth. Drag to look around."></canvas>
+<header>
+  <h1>Sun-tracking satellite</h1>
+  <p id="status" role="status">Loading</p>
+</header>
+<section id="power" aria-label="Sunlight on the solar cells, simulated">
+  <p>These wings <b id="mine">0%</b></p><div><i id="mineBar"></i></div>
+  <p class="fixed">Fixed wings <b id="fixed">0%</b></p><div><i id="fixedBar"></i></div>
+</section>
+<footer>
+  <div class="group" role="group" aria-label="What dragging moves"><span>Drag</span>
+    <button data-drag="view" aria-pressed="true">View</button><button data-drag="satellite" aria-pressed="false">Satellite</button><button data-drag="sun" aria-pressed="false">Sun</button></div>
+  <div class="group" role="group" aria-label="Wings"><button id="track" aria-pressed="true">Track sun</button><button id="fold">Fold wings</button></div>
+  <div class="group" role="group" aria-label="Point the eye"><button id="faceSun">Face sun</button><button id="faceEarth">Face Earth</button></div>
+  <div class="group" role="group" aria-label="Camera"><button id="eye" aria-pressed="false">Eye camera</button><button id="photo">Take photo</button></div>
+  <div class="group"><button id="pause" aria-pressed="false">Pause orbit</button><button id="reset">Reset</button><button id="help" class="keyhint" aria-pressed="false">Keys</button></div>
+</footer>
+<dl id="keys" hidden>
+  <dt>W S</dt><dd>Tilt the satellite</dd><dt>A D</dt><dd>Turn it</dd><dt>Q E</dt><dd>Roll it</dd>
+  <dt>Arrows</dt><dd>Move the sun</dd><dt>T</dt><dd>Sun tracking</dd><dt>F</dt><dd>Fold the wings</dd>
+  <dt>C</dt><dd>Eye camera</dd><dt>P</dt><dd>Take a photo</dd><dt>Space</dt><dd>Pause the orbit</dd>
+  <dt>R</dt><dd>Reset</dd><dt>H</dt><dd>Hide the controls</dd>
+  <dd class="credit">Earth: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0, from NASA imagery</dd>
+</dl>
+<div id="flash"></div>
+<div id="load"><div id="loadText">Loading the satellite</div><progress id="bar" max="1" value="0"></progress></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
