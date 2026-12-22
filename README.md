@@ -27,8 +27,16 @@ A 3D-printable sci-fi satellite for the desk. Its two solar wings are designed t
 - **Glowing eye.** A 12-LED ring sits behind a translucent print, around the camera hole.
 - **Four fins.** Two or more can carry antennas. The orange one holds a vented pod for a weather sensor.
 
-Modelled in Onshape as one parametric feature. The source is [`cad/satellite.fs`](cad/satellite.fs), with settings for wing fold and tracking angle:
-[open the CAD](https://cad.onshape.com/documents/92c59ee6a6c7530c1481df13).
+Modelled in Onshape as one parametric feature. The source is [`cad/satellite.fs`](cad/satellite.fs), with settings for wing fold and tracking angle.
+
+<p align="center">
+  <img src="media/cad-quarter.png" width="820" alt="CAD model seen from the front right, with the eye, wing arms and stand">
+  <br><em>The CAD model in Onshape</em>
+</p>
+
+| Front | Back | Top |
+|---|---|---|
+| <img src="media/cad-front.png" alt="CAD front view: the eye between two solar wings"> | <img src="media/cad-back.png" alt="CAD back view: the stand arm and the ribbed backs of the wings"> | <img src="media/cad-top.png" alt="CAD top view: thin wings held clear of the hexagonal body"> |
 
 ## How it tracks
 
