@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "author": "Sun-tracking satellite",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-xiao-esp32-s3", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-photoresistor-sensor", "id": "up", "top": -120, "left": -190, "attrs": { "lux": "500" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "down", "top": 40, "left": -190, "attrs": { "lux": "500" } },
+    { "type": "wokwi-potentiometer", "id": "solar", "top": 180, "left": -110, "attrs": { "label": "Solar cell", "value": "600" } },
+    { "type": "wokwi-servo", "id": "right", "top": -130, "left": 200, "attrs": { "label": "Right wing" } },
+    { "type": "wokwi-servo", "id": "left", "top": 30, "left": 200, "attrs": { "label": "Left wing" } },
+    { "type": "wokwi-led-ring", "id": "eye", "top": 170, "left": 60, "attrs": { "pixels": "12" } }
+  ],
+  "connections": [
+    ["up:VCC", "esp:3V3", "red", []], ["up:GND", "esp:GND", "black", []], ["up:AO", "esp:D0", "green", []],
+    ["down:VCC", "esp:3V3", "red", []], ["down:GND", "esp:GND", "black", []], ["down:AO", "esp:D1", "blue", []],
+    ["solar:VCC", "esp:3V3", "red", []], ["solar:GND", "esp:GND", "black", []], ["solar:SIG", "esp:D2", "gold", []],
+    ["right:V+", "esp:5V", "red", []], ["right:GND", "esp:GND", "black", []], ["right:PWM", "esp:D9", "orange", []],
+    ["left:V+", "esp:5V", "red", []], ["left:GND", "esp:GND", "black", []], ["left:PWM", "esp:D10", "violet", []],
+    ["eye:VCC", "esp:5V", "red", []], ["eye:GND", "esp:GND", "black", []], ["eye:DIN", "esp:D8", "cyan", []]
+  ],
+  "dependencies": {}
+}

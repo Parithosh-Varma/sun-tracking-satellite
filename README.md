@@ -7,7 +7,7 @@ A 3D-printable sci-fi satellite for the desk. Its two solar wings are designed t
   <br><em>Design render (Blender) of the real CAD parts, not a photo of a finished build</em>
 </p>
 
-**Status:** CAD finished and checked for overlaps. Nothing is printed, wired or programmed yet. It is a ground model, not a satellite for launch.
+**Status:** designed, programmed and simulated. Nothing is printed or wired yet. It is a ground model, not a satellite for launch.
 
 ## Design
 
@@ -22,7 +22,50 @@ A 3D-printable sci-fi satellite for the desk. Its two solar wings are designed t
 Modelled in Onshape as one parametric feature. The source is [`cad/satellite.fs`](cad/satellite.fs), with settings for wing fold and tracking angle:
 [open the CAD](https://cad.onshape.com/documents/92c59ee6a6c7530c1481df13).
 
-## Checks so far
+## How it tracks
+
+Fifty times a second, the board compares two light sensors with a small wall between them. When the light is off to one side, the wall shades one sensor, and both wings turn toward the brighter one.
+They rest once the two match, and face forward in the dark. The eye glows cyan when locked on, amber while turning.
+
+## Simulation
+
+The same code runs in two places:
+
+| Test, against a simulated lamp | Result |
+|---|---|
+| Points at a still lamp, dim room to full sun | Within 8 degrees |
+| One sensor reads 25% brighter than the other | 9 degrees off |
+| Servos stay still once pointed | Yes |
+| Lamp crossing 140 degrees in a minute | 29% more light on the wings than if they were fixed |
+
+**What I learned:** the first CAD had the sensors 7 mm from the wall. The simulated wings stopped up to 23 degrees short, because the wall's shadow reached the sensors too late. Moving them to 4.2 mm fixed it before anything was printed.
+
+These figures come from a simple light model, so the real gain will differ. Measuring it is on the roadmap.
+
+```bash
+c++ -std=c++17 -I test/stubs test/test_tracking.cpp -o /tmp/track && /tmp/track
+```
+
+**Try the circuit:** make an ESP32 project on [Wokwi](https://wokwi.com), paste in `simulation/sketch.ino` and `simulation/diagram.json`, and add the libraries in `simulation/libraries.txt`. Press Play, click a light sensor and change its brightness. Send `t` in the serial monitor to switch tracking off.
+
+<p align="center"><img src="media/sim-wokwi.png" width="560" alt="The circuit running in Wokwi"></p>
+
+## Electronics
+
+| Part | Qty |
+|---|---|
+| Seeed XIAO ESP32S3 Sense (has a camera) | 1 |
+| SG90 micro servo | 2 |
+| 5 mm photoresistor, 10k resistor | 2 each |
+| 12-LED WS2812 ring, 330 ohm resistor | 1 each |
+| 5 V solar cell, 68 x 37 mm | 8 |
+| 100 ohm 1 W, 100k and 68k resistors | 1 each |
+| 470 uF capacitor | 1 |
+| 5 V supply, 2 A or more | 1 |
+
+Pin connections and first power-on steps are in [WIRING.md](WIRING.md).
+
+## CAD checks
 
 | Check | Result |
 |---|---|
@@ -55,8 +98,8 @@ The model assumes SG90 servos, 68 x 37 mm solar cells and a 37 mm LED ring. Meas
 
 - [x] Concept renders
 - [x] CAD, overlap checks and STL export
-- [ ] Firmware and circuit simulation
-- [ ] Wiring guide
+- [x] Sun-tracking code, tests and circuit simulation
+- [x] Wiring guide
 - [ ] Test prints and fit check
 - [ ] Assemble, then measure power with tracking on and off
 - [ ] Camera, radio and weather sensor
@@ -67,5 +110,7 @@ The model assumes SG90 servos, 68 x 37 mm solar cells and a 37 mm LED ring. Meas
 |---|---|
 | `cad/` | Onshape FeatureScript source, and the script that lays parts flat for printing |
 | `stl/` | Printable parts |
+| `simulation/` | Firmware and Wokwi circuit |
+| `test/` | Runs the firmware's tracking code against a simulated lamp |
 | `render/` | Blender scripts, renders and the three early concepts |
-| `media/` | CAD screenshots |
+| `media/` | CAD and simulation screenshots |

@@ -288,7 +288,7 @@ function makeInner(c is map) returns Query
     var holes = concatenateArrays([cells(c, 90),
             [rod(c, xyz(FOLD_X, -50, FOLD_Z), xyz(FOLD_X, 50, FOLD_Z), 1),
                 rod(c, xyz(69, 9, 30), xyz(69, 9, 50), 1.7), rod(c, xyz(69, -9, 30), xyz(69, -9, 50), 1.7),
-                rod(c, xyz(81, 7, 30), xyz(81, 7, 50), 2.6), rod(c, xyz(81, -7, 30), xyz(81, -7, 50), 2.6),   // light sensors
+                rod(c, xyz(81, 4.2, 30), xyz(81, 4.2, 50), 2.6), rod(c, xyz(81, -4.2, 30), xyz(81, -4.2, 50), 2.6),   // light sensors
                 rod(c, xyz(94, 0, 30), xyz(94, 0, 50), 1.5), rod(c, xyz(164, 0, 30), xyz(164, 0, 50), 1.5)]]);
     // chevrons on the back
     for (var x in [98, 122, 146])
