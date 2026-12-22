@@ -24,6 +24,7 @@ def load(stand, track):
         m = look[name.split()[0]]
         if name == "Eye glow ring": m = LED
         if name.startswith("Fin B"): m = ORANGE
+        if name.startswith("Wing arm"): m = WHITE
         if name == "Stand base": m = WHITE
         o.data.materials.clear(); finish(o, M @ o.matrix_world, m, 0)
         if name.startswith("Solar"):                      # grid lines on each cell
@@ -42,10 +43,10 @@ for shot in SHOTS:
     reset(); LED.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 5
     if shot == "space":
         load(False, -20)
-        space(dict(target=(0, -.4, -.05), cam=(3.6, -8.2, 2.6), lens=49, tilt=(8, -10, 0)))
+        space(dict(target=(0, -.4, -.05), cam=(3.6, -8.2, 2.6), lens=44, tilt=(8, -10, 0)))
     else:
         load(True, -35)
-        space(dict(target=(0, -.4, -.15), cam=(3.4, -8.4, 2.5), lens=49, tilt=(0, 0, 0)))
+        space(dict(target=(0, -.4, -.15), cam=(3.4, -8.4, 2.5), lens=44, tilt=(0, 0, 0)))
         bpy.data.objects.remove(bpy.data.objects["earth"])
         desk = mat("desk", (58, 62, 72), 0.35)
         bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -1.221)); bpy.context.object.data.materials.append(desk)

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const AXLE = 40, FOLD_X = 174.5, FOLD_Z = 43, JOINT_X = 75;       // mm, from cad/satellite.fs
+const AXLE = 40, FOLD_X = 214.5, FOLD_Z = 43, JOINT_X = 115;      // mm, from cad/satellite.fs
 
 function canvasTexture(w, h, draw, srgb) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -118,7 +118,7 @@ const sidePanel = () => panel(64, 80, 10, '#c9cdd0', t => {
   t.text('LIFT HERE', 13.5, 77.8, 2, '#7c2f12'); t.text('REMOVE BEFORE FLIGHT', 32, 77.8, 1.7, '#9a2414');
 });
 
-// A wing from hub to tip: 230 long, 82 wide, starting 60 mm from the centre
+// A wing from hub to tip: 230 long, 82 wide, starting 100 mm from the centre
 const wingPanel = () => panel(230, 82, 8, '#2b2e34', t => {
   const g = t.g;
   if (!t.high) for (let y = 0; y < 82; y += 1) for (let x = (y % 2) * 1; x < 230; x += 2) { g.fillStyle = `rgba(255,255,255,${.025 + .02 * ((x + y) % 4 < 2)})`; g.fillRect(x, y, 1, 1); }
@@ -168,8 +168,20 @@ function planarUV(geo, place) {
 }
 const SIDE = Math.PI / 3;
 const onArmour = (x, y) => [(x + 62) / 124, (y + 72) / 144];
-const onWing = (x, y) => x > 0 ? [(x - 60) / 230, (y + 41) / 82] : [(-x - 60) / 230, (-y + 41) / 82];
+const onWing = (x, y) => x > 0 ? [(x - 100) / 230, (y + 41) / 82] : [(-x - 100) / 230, (-y + 41) / 82];
 const onBody = (x, y, z, nx, ny) => { const a = Math.round(Math.atan2(ny, nx) / SIDE) * SIDE; return [(-x * Math.sin(a) + y * Math.cos(a) + 32) / 64, z / 80]; };
+
+// Does a ray from p (mm from the wing axle) along d meet the body?
+function hitsBody(p, d) {
+  let near = 0, far = 1e9;
+  for (let k = 0; k < 8; k++) {
+    const a = k * SIDE, side = k < 6;
+    const s = side ? d.x * Math.cos(a) + d.y * Math.sin(a) : k === 6 ? d.z : -d.z;
+    const gap = side ? 59 - p.x * Math.cos(a) - p.y * Math.sin(a) : k === 6 ? 92 - AXLE - p.z : 12 + AXLE + p.z;
+    if (Math.abs(s) < 1e-9) { if (gap < 0) return false; } else if (s > 0) far = Math.min(far, gap / s); else near = Math.max(near, gap / s);
+  }
+  return near < far;
+}
 
 export async function makeSatellite(manager) {
   await document.fonts?.load('600 16px Barlow').catch(() => {});
@@ -186,7 +198,7 @@ export async function makeSatellite(manager) {
   const cell = M({ map: cellMap, metalness: .25, roughness: .38, clearcoat: 1, clearcoatRoughness: .06, iridescence: .25, iridescenceIOR: 1.6 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 1, roughness: .32 });
   const glow = new THREE.MeshStandardMaterial({ color: 0x182024, roughness: .4, emissive: 0xffffff });
-  const pick = n => n.startsWith('cell') ? cell : n.startsWith('wing-hub') || n === 'fin-b' ? foil : /wing/.test(n) ? carbon
+  const pick = n => n.startsWith('cell') ? cell : n.startsWith('wing-hub') || n === 'fin-b' ? foil : n.startsWith('wing-arm') ? alloy : /wing/.test(n) ? carbon
     : /armour/.test(n) ? dark : n === 'eye-glow-ring' ? glow : n.startsWith('fin') || n === 'sensor-pod' ? alloy : n === 'body' ? hull : white;
 
   const body = new THREE.Group(), model = new THREE.Group();
@@ -226,7 +238,7 @@ export async function makeSatellite(manager) {
     m.castShadow = m.receiveShadow = true;
     const w = wings[/-r(-|$)/.test(low) ? 0 : 1];
     if (/outer/.test(low)) { m.position.set(-FOLD_X * w.side, 0, -FOLD_Z); w.fold.add(m); }
-    else if (/wing|inner/.test(low)) { m.position.z = -AXLE; (/hub/.test(low) ? w.turn : w.panel).add(m); }
+    else if (/wing|inner/.test(low)) { m.position.z = -AXLE; (/wing-(hub|arm)/.test(low) ? w.turn : w.panel).add(m); }
     else model.add(m);
   }
 
@@ -253,6 +265,9 @@ export async function makeSatellite(manager) {
     cable([[52 * s, 13 * s, 68], [60 * s, 16 * s, 66], [62 * s, 21 * s, 56], [57 * s, 24 * s, 44], [53 * s, 24 * s, 34]], .9, 0xb0532a, model);
     cable([[52 * s, 15.5 * s, 69], [61 * s, 18.5 * s, 66], [63.5 * s, 23 * s, 55], [58 * s, 26 * s, 42], [53 * s, 26 * s, 33]], .7, 0xd8dadd, model);
   }
+  // and on along each arm to the wing
+  for (const w of wings) for (const [y, r, color] of [[-1.4, .8, 0xb0532a], [1.4, .8, 0xd8dadd]])
+    cable([[60, y, 7.5], [70, y, 8.9], [79, y * 1.3, 8.2], [88, y * 1.6, 6.6], [97, y * 1.3, 8.2], [106, y, 8.9], [114, y, 8.8], [121, y * 2, 3.4], [127, y * 3, 2.9]].map(([a, b, c]) => [a * w.side, b * w.side, c]), r, color, w.turn);
   for (const w of wings) for (const y of [-34, -21.3, -7.1, 7.1, 21.3, 34]) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.25, 1.1, 24), steel);
     m.position.set(w.fold.position.x, y, w.fold.position.z); m.castShadow = true; w.panel.add(m);
@@ -274,6 +289,22 @@ export async function makeSatellite(manager) {
         w.fold.quaternion.setFromAxisAngle(Y, -w.side * fold * RAD);
       });
     },
+    // Share of one wing's sunlight that gets past the body, 0 to 1, for a direction in the body's frame.
+    // The body counts as a plain hexagonal block; fins and arms are left out.
+    clear(dir, i, still) {
+      const w = wings[i]; let open = 0;
+      for (let k = 0; k < 48; k++) {
+        const outer = k > 23, x = outer ? (k % 6 + .5) * 77.6 / 6 + 6.8 : (k % 6 + .5) * 77.6 / 6 - 84.2, y = ((k / 6 | 0) % 4 - 1.5) * 17;
+        N.set(x * w.side, y, .2 + (AXLE - FOLD_Z) + 2);                         // from the fold hinge
+        if (outer && !still) N.applyQuaternion(w.fold.quaternion);
+        N.x += (FOLD_X - JOINT_X) * w.side; N.z += FOLD_Z - AXLE;              // from the joint
+        if (!still) N.applyQuaternion(w.joint.quaternion);
+        N.x += JOINT_X * w.side;
+        if (!still) N.applyQuaternion(w.turn.quaternion);
+        open += !hitsBody(N, dir);
+      }
+      return open / 48;
+    },
     // How squarely each wing's inner and outer cells face a direction given in the body's frame, 0 to 1
     facing(dir, i) {
       const w = wings[i], q = w.facing.copy(w.turn.quaternion).multiply(w.joint.quaternion);
@@ -282,8 +313,8 @@ export async function makeSatellite(manager) {
     },
     showAxis(i, axis, strength) {
       const l = wings[i].line; l.visible = strength > .01; l.material.opacity = strength * .85;
-      l.scale.y = axis === 'twist' ? 460 : 150;
-      l.position.x = (axis === 'twist' ? 180 : JOINT_X) * wings[i].side;
+      l.scale.y = axis === 'twist' ? 500 : 150;
+      l.position.x = (axis === 'twist' ? 200 : JOINT_X) * wings[i].side;
       l.quaternion.setFromUnitVectors(Y, N.set(axis === 'twist' ? 1 : 0, axis === 'swing' ? 1 : 0, axis === 'tilt' ? 1 : 0));
       if (axis !== 'twist') l.quaternion.premultiply(wings[i].turn.quaternion);
     },

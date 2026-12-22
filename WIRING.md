@@ -51,7 +51,7 @@ Measure the cell in full sun with nothing connected first. Above 8 V it would gi
 
 1. Take the wings off their servos.
 2. Upload the code over USB, then unplug USB and switch on the 5 V supply. Both servos go to the middle.
-3. Fit the wings with the cells facing the same way as the eye.
+3. Fit the wings with the cells facing the same way as the eye. Run the wing wires along each arm and tie them through its window.
 4. Hold a lamp above the satellite. If the wings turn away from it, set `DIRECTION` to `-1` in the sketch, or swap the two sensor wires.
 5. Turn the wings slowly by hand with the power off, and check that no wire is pulled tight at either end.
 

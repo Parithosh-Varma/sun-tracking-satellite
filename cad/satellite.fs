@@ -257,7 +257,26 @@ function makeHub(c is map) returns Query
     return q;
 }
 
-// Knuckles along the fold line at x = 174.5, just above the panel
+// Holds the wing clear of the body's shadow. One end fits the hub's slot, the other holds the wing as the hub does.
+const ARM = 40;
+
+function makeWingArm(c is map) returns Query
+{
+    const q = prism(c, sidePlane(16), [[61.5, WING_Z - 2.5], [75.3, WING_Z - 2.5], [79, WING_Z - 6], [57 + ARM, WING_Z - 6], [59 + ARM, WING_Z - 8],
+                [75 + ARM, WING_Z - 8], [75 + ARM, WING_Z + 8], [59 + ARM, WING_Z + 8], [57 + ARM, WING_Z + 6], [79, WING_Z + 6],
+                [75.3, WING_Z + 2.5], [61.5, WING_Z + 2.5]], 32);
+    var holes = [
+        block(c, 61 + ARM, -17, WING_Z - 2.5 - GAP / 2, 76 + ARM, 17, WING_Z + 2.5 + GAP / 2),
+        // pointed window, which prints on edge without support
+        prism(c, flatPlane(WING_Z - 9), [[80, -3], [88, -11], [96, -3], [96, 3], [88, 11], [80, 3]], 18)];
+    for (var x in [69, 69 + ARM])
+        for (var y in [-9, 9])
+            holes = append(holes, rod(c, xyz(x, y, 30), xyz(x, y, 50), 1.7));
+    cut(c, q, holes);
+    return q;
+}
+
+// Knuckles along the fold line, just above the panel. Wings are drawn ARM closer in, then moved out.
 const FOLD_X = 174.5;
 const FOLD_Z = WING_Z + 3;
 
@@ -332,7 +351,8 @@ function makeWings(c is map, fold, track, bought)
     if (fold != 0)
         opTransform(c.ctx, next(c), { "bodies" : qUnion(append(far, outer)),
                     "transform" : rotationAround(line(xyz(FOLD_X, 0, FOLD_Z), vector(0, -1, 0)), fold * degree) });
-    var all = [[hub, "Wing hub", PRINTED[ACCENT]], [inner, "Inner wing", PRINTED[DARK]], [outer, "Outer wing", PRINTED[DARK]]];
+    opTransform(c.ctx, next(c), { "bodies" : qUnion(concatenateArrays([[inner, outer], near, far])), "transform" : transform(xyz(ARM, 0, 0)) });
+    var all = [[hub, "Wing hub", PRINTED[ACCENT]], [makeWingArm(c), "Wing arm", PRINTED[HULL]], [inner, "Inner wing", PRINTED[DARK]], [outer, "Outer wing", PRINTED[DARK]]];
     for (var s in concatenateArrays([near, far]))
         all = append(all, [s, "Solar cell (buy)", color(0.05, 0.12, 0.42)]);
     var every = [];

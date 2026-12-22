@@ -87,9 +87,9 @@ const tracker = new Tracker();
 let orbit = START.orbit, side = START.side, running = !calm, drag = 'view', eyeView = false;
 let fold = calm ? 0 : 180, folded = false, face = null, power = 0, spinning = false, real = false, slew = 0, toGo = 0, wingRate = 0, ratio = Math.min(devicePixelRatio, 2);
 // Each wing, right then left, can be taken off sun tracking and moved about one axis at a time.
-// The limits are where the CAD parts would start to touch.
+// The limits keep the CAD parts from touching.
 const wrap = a => ((a + 180) % 360 + 360) % 360 - 180;
-const LIMIT = { twist: 180, swing: 90, tilt: 40 };
+const LIMIT = { twist: 180, swing: 90, tilt: 90 };
 const hand = ['right', 'left'].map(name => ({ name, on: false, axis: 'twist', angle: 0, rate: {}, glow: 0, now: { twist: 0, swing: 0, tilt: 0 } }));
 const spin = new THREE.Vector3(), keys = new Set(), sun = new THREE.Vector3(), local = new THREE.Vector3();
 let sat, intro = calm ? 1 : 0;                // opening shot: 0 close on the eye, 1 finished
@@ -98,7 +98,7 @@ const from = new THREE.Vector3(), to = new THREE.Vector3();
 function home() {
   const a = innerWidth / innerHeight;
   // far enough back for both wing tips, plus margin
-  const d = Math.max(3.55 / Math.tan(16 * RAD) / a, 6.6);
+  const d = Math.max(3.95 / Math.tan(16 * RAD) / a, 7.3);
   orbitCam.position.set(.42, .2, 1).normalize().multiplyScalar(d);
   controls.target.set(0, a < .8 ? -.2 : -.25, 0); controls.update();
   to.copy(orbitCam.position); from.set(-.75, -.12, 1).normalize().multiplyScalar(3.1);
@@ -282,7 +282,7 @@ function tick(dt, now) {
     wingRate = Math.abs(gap) < .05 ? 0 : Math.min(wingRate + (real ? 1.5 : 1e4) * dt, pace().wing);        // eases in
     shown += clamp(gap * (1 - Math.exp(-dt * (real ? 2.5 : 14))), -wingRate * dt, wingRate * dt);          // and out
   }
-  // wings: tracking, or wherever the panel put them. Folded wings can only twist, or their tips would hit the body.
+  // wings: tracking, or wherever the panel put them. Folded wings only twist: folding while swung forward would hit the eye.
   hand.forEach((h, i) => {
     for (const axis in LIMIT) {
       const free = axis === 'twist' || !folded && fold < 1;
@@ -304,8 +304,8 @@ function tick(dt, now) {
 
   // sunlight on the eight cells: four on each wing, the outer two swinging with the fold
   power = 0;
-  hand.forEach((_, i) => { const [inner, outer] = sat.facing(local, i); power += lit * (inner * (1 - smoothstep(eased, 90, 175)) + outer) / 4; });
-  const plain = lit * Math.max(0, local.z);
+  hand.forEach((_, i) => { const [inner, outer] = sat.facing(local, i); power += lit * sat.clear(local, i) * (inner * (1 - smoothstep(eased, 90, 175)) + outer) / 4; });
+  const plain = local.z > 0 ? lit * local.z * (sat.clear(local, 0, true) + sat.clear(local, 1, true)) / 2 : 0;
 
   // the eye shows what the firmware is doing
   const breath = calm ? 1 : .8 + .2 * Math.sin(now / 700), st = spinning || Math.abs(tracker.sent - shown) > 5 ? 'turning' : tracker.state;

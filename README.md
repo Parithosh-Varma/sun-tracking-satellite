@@ -4,7 +4,7 @@ A 3D-printable sci-fi satellite for the desk. Its two solar wings are designed t
 
 <p align="center">
   <img src="media/concept-space.jpg" width="820" alt="Concept image of the satellite above the Earth">
-  <br><em>AI-enhanced concept image based on my CAD model, not a photo. The foil, wiring and glass lens are artistic additions.</em>
+  <br><em>AI-enhanced concept image based on my CAD model, not a photo. The foil, wiring and glass lens are artistic additions, and it was made before the wings got their arms.</em>
 </p>
 
 **[Fly it yourself](#fly-it-in-your-browser):** steer the satellite, move the sun and look through its camera in 3D.
@@ -22,7 +22,8 @@ A 3D-printable sci-fi satellite for the desk. Its two solar wings are designed t
 
 - **Hexagonal body.** For the same floor area, a hexagon needs about 7% less side wall than a square.
 - **Wings that track.** One small servo per side turns each wing through 180 degrees. Two light sensors with a wall between them are meant to find the brightest direction.
-- **Wings that fold.** The outer panel folds flat over the inner one, cells facing each other. The forked tip clears the light sensors and hub.
+- **Wings held clear of the body.** A 40 mm arm on each side keeps the body's shadow off the cells. With the sun 60 degrees to one side, the CAD shows 5% of the nearer wing shaded, down from 29% without the arms.
+- **Wings that fold.** The outer panel folds flat over the inner one, cells facing each other. The forked tip clears the light sensors and arm.
 - **Glowing eye.** A 12-LED ring sits behind a translucent print, around the camera hole.
 - **Four fins.** Two or more can carry antennas. The orange one holds a vented pod for a weather sensor.
 
@@ -60,7 +61,7 @@ c++ -std=c++17 -I test/stubs test/test_tracking.cpp -o /tmp/track && /tmp/track
 ## Fly it in your browser
 
 <p align="center">
-  <img src="media/web-sunset.png" width="820" alt="The interactive 3D page, with the sun setting behind the Earth">
+  <img src="media/web-page.png" width="820" alt="The interactive 3D page, with the satellite above a sunlit Earth">
   <br><em>The interactive page, running live in a browser</em>
 </p>
 
@@ -88,9 +89,9 @@ The orbit normally takes 2 minutes. **Real time** slows it to 92 minutes, as in 
 
 **The wings turn a full 360 degrees on this page**, so they can follow the sun even while the camera faces Earth. The real wings turn 160 degrees, because of the servos and the wires through the axle. **Real limits**, under Move wings, shows that. **Free spin** just spins them for show.
 
-**Move wings** gives each wing its own axis and angle: twist (along the wing), swing (forward and back) or tilt (up and down). The limits come from a collision check of the CAD parts. Only twist exists on the real satellite.
+**Move wings** gives each wing its own axis and angle: twist (along the wing), swing (forward and back) or tilt (up and down). The limits keep the parts from touching, checked against the CAD. Only twist exists on the real satellite.
 
-The rivets, wiring, foil and lens are added for looks. Sizes and distances are not to scale, and the percentages are simulated.
+The rivets, wiring, foil and lens are added for looks. Sizes and distances are not to scale, and the percentages are simulated. They include the body's shadow on the wings, treating the body as a plain block.
 
 Earth pictures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, from NASA imagery) and [three-globe](https://github.com/vasturiano/three-globe).
 
@@ -114,9 +115,10 @@ Pin connections and first power-on steps are in [WIRING.md](WIRING.md).
 | Check | Result |
 |---|---|
 | All printed parts are closed solids | Yes |
-| Overlaps with wings open, every 15 degrees of tracking | None |
+| Overlaps with wings open, every 15 degrees through a full turn | None |
 | Overlaps while folding (0, 45, 90, 135, 180 degrees) | None |
-| Overlaps when folded, every 30 degrees of tracking | None |
+| Overlaps when folded, every 15 degrees through a full turn | None |
+| Size on its stand | 658 mm across the wings, 216 mm tall, 172 mm deep |
 | Largest part | 166 x 144 mm, for a 180 mm bed or larger |
 
 The first version failed: the fins cut into the back armour and the folded wing tips hit the body's corner posts. Both were reshaped.
@@ -130,6 +132,7 @@ The first version failed: the fins cut into the back armour and the folded wing 
 | `eye.stl` | 1 | Support inside the hollow underside |
 | `eye-glow-ring.stl` | 1 | Translucent filament |
 | `wing-hub.stl` | 2 | Support under the flange |
+| `wing-arm.stl` | 2 | Prints on its edge without support; two M3 screws at each end |
 | `wing-inner.stl`, `wing-outer.stl` | 2 each | Hinge pin: 1.75 mm filament |
 | `fin.stl` | 4 | One in an accent colour |
 | `sensor-pod.stl` | 1 | |

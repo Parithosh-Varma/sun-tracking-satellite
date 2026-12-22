@@ -16,6 +16,7 @@ PARTS = {
     "Eye glow ring": ("eye-glow-ring", []),
     "Back armour": ("back-armour", []),
     "Wing hub R": ("wing-hub", [(q, Y)]),
+    "Wing arm R": ("wing-arm", [(q, X)]),
     "Inner wing R": ("wing-inner", []),
     "Outer wing R": ("wing-outer", []),
     "Fin A": ("fin", [(-np.pi / 3, Z), (q, X)]),

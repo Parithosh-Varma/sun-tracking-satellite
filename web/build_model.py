@@ -12,7 +12,7 @@ for path in sorted(glob.glob(os.path.join(sys.argv[1], "*.stl"))):
     mesh = trimesh.load(path)
     if name.startswith("Solar"):
         side = "R" if mesh.centroid[0] > 0 else "L"
-        name = f"cell-{'outer' if abs(mesh.centroid[0]) > 174.5 else 'inner'}-{side}"
+        name = f"cell-{'outer' if abs(mesh.centroid[0]) > 214.5 else 'inner'}-{side}"
         count[name] = count.get(name, 0) + 1
         name += f"-{count[name]}"
     name = name.lower().replace(" (sensor)", "").replace(" ", "-")
