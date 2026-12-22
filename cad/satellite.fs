@@ -300,8 +300,8 @@ function makeInner(c is map) returns Query
 function makeOuter(c is map) returns Query
 {
     const z0 = WING_Z - 2.5;
-    var q = prism(c, flatPlane(z0), [[178, -40], [262, -40], [292, -27], [292, -20], [274, -18], [263, -12],
-                [263, 12], [274, 18], [292, 20], [292, 27], [262, 40], [178, 40]], 5);
+    var q = prism(c, flatPlane(z0), [[178, -40], [262, -40], [289, -28.3], [289, -19.7], [274, -18], [263, -12],
+                [263, 12], [274, 18], [289, 19.7], [289, 28.3], [262, 40], [178, 40]], 5);
     q = join(c, concatenateArrays([[q, block(c, FOLD_X + 0.15, -36, z0, 179, 36, z0 + 1.9)], knuckles(c, [-14.2, 14.2], 1)]));
     var holes = concatenateArrays([cells(c, 181), [rod(c, xyz(FOLD_X, -50, FOLD_Z), xyz(FOLD_X, 50, FOLD_Z), 1),
                 rod(c, xyz(185, 0, 30), xyz(185, 0, 50), 1.5), rod(c, xyz(255, 0, 30), xyz(255, 0, 50), 1.5)]]);
@@ -354,7 +354,7 @@ function makeWings(c is map, fold, track, bought)
 
 function makeFins(c is map)
 {
-    const fin = prism(c, sidePlane(1.5), [[49, 10], [55.3, 10], [55.3, 4], [80, -30], [91, -40], [96, -36], [86, 2], [66, 44], [55.3, 50],
+    const fin = prism(c, sidePlane(1.5), [[49, 10], [55.3, 10], [55.3, 4], [60, 4], [60, -4], [80, -30], [91, -40], [96, -36], [86, 2], [66, 44], [55.3, 50],
                 [55.3, 36], [49, 36]], 3);
     cut(c, fin, [prism(c, sidePlane(2), [[62, 8], [81, -20], [83, -16], [75, 6], [63, 32]], 4)]);
     const names = ["Fin A", "Fin B (sensor)", "Fin C", "Fin D"];
