@@ -121,19 +121,32 @@ function setDrag(v) {
   drag = v; controls.enableRotate = v === 'view';
   document.querySelectorAll('[data-drag]').forEach(b => b.setAttribute('aria-pressed', b.dataset.drag === v));
 }
-// Phones can place the life-size desk model in the room, using the AR viewer built into iPhone or Android
+// Phones can place the life-size desk model in the room, using the AR viewer built into iPhone or Android.
+// It has to be a real link that is really tapped: phones ignore or block AR opened by code.
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
-const android = /Android/.test(navigator.userAgent), arLink = document.createElement('a');
-$('ar').hidden = !(android || ios && arLink.relList.supports('ar'));
-$('ar').addEventListener('click', () => {
-  if (ios) {                                  // Safari opens AR only from a link holding a single picture
-    arLink.rel = 'ar'; arLink.href = 'desk.usdz#allowsContentScaling=0'; arLink.replaceChildren(new Image()); arLink.click();
+const android = /Android/.test(navigator.userAgent), arLink = $('ar').querySelector('a'), note = $('note');
+$('ar').hidden = !ios && !android;
+{
+  const page = location.href.split('#')[0], file = encodeURIComponent(new URL('desk.glb', page));
+  const query = `file=${file}&mode=ar_preferred&resizable=false&title=Sun-tracking%20satellite`;
+  const [say, other] = note.children;
+  if (ios) {
+    arLink.rel = 'ar'; arLink.href = 'desk.usdz#allowsContentScaling=0';
+    say.textContent = 'AR not opening? Use this page in Safari, not inside another app. Or'; other.textContent = 'open the model file'; other.href = 'desk.usdz';
   } else {
-    const file = encodeURIComponent(new URL('desk.glb', location.href)), back = encodeURIComponent(location.href.split('#')[0]);
-    location.href = `intent://arvr.google.com/scene-viewer/1.0?file=${file}&mode=ar_preferred&resizable=false&title=Sun-tracking%20satellite`
-      + `#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${back};end;`;
+    arLink.href = `intent://arvr.google.com/scene-viewer/1.2?${query}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;`
+      + `action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(page + '#no-ar')};end;`;
+    say.textContent = 'AR not opening? Use Chrome, and update the Google app and Google Play Services for AR. Or'; other.textContent = 'try the 3D viewer';
+    other.href = `https://arvr.google.com/scene-viewer/1.0?${query.replace('ar_preferred', '3d_preferred')}`;
   }
-});
+  const help = () => { note.hidden = false; };
+  let wait;
+  arLink.addEventListener('click', () => { clearTimeout(wait); wait = setTimeout(() => { if (!document.hidden) help(); }, 5000); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(wait); });
+  const failed = () => { if (location.hash === '#no-ar') { clearTimeout(wait); help(); history.replaceState(null, '', page); } };
+  addEventListener('hashchange', failed); failed();                 // Android comes back here when it has no AR viewer
+  note.querySelector('button').addEventListener('click', () => { note.hidden = true; });
+}
 
 // The wing panel
 function showHand(h) {

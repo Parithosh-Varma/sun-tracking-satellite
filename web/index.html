@@ -27,7 +27,12 @@ footer{position:fixed;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-in
 .group{display:flex;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:3px}
 .group span{padding:0 6px 0 12px;color:var(--soft);font-size:15px}
 button{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-radius:9px;min-height:42px;padding:0 13px;cursor:pointer;white-space:nowrap}
-button[hidden]{display:none}
+button[hidden],.group .ar[hidden],#note[hidden]{display:none}
+.group .ar:not([hidden]){position:relative;display:flex;align-items:center;min-height:42px;padding:0 13px;color:var(--ink);border-radius:9px;white-space:nowrap}
+.ar:active{background:rgb(255 255 255/.2)}.ar a,.ar img{position:absolute;inset:0;width:100%;height:100%;display:block}.ar a{opacity:0}
+.ar:focus-within{outline:2px solid #7fe9ff;outline-offset:2px}
+#note{position:fixed;left:12px;right:12px;bottom:calc(var(--footer,52px) + 30px);margin:0 auto;max-width:420px;background:#12161c;border:1px solid var(--line);border-radius:12px;padding:14px 16px;z-index:2}
+#note a{color:#7fe9ff}#note button{display:block;margin:8px 0 0 -11px;padding:0 11px}
 button:hover{background:rgb(255 255 255/.12)}
 button[aria-pressed=true]{background:var(--ink);color:#0c0f14}
 button:focus-visible{outline:2px solid #7fe9ff;outline-offset:2px}
@@ -73,7 +78,7 @@ input:focus-visible{outline:2px solid #7fe9ff;outline-offset:2px;border-radius:6
     <button data-drag="view" aria-pressed="true">View</button><button data-drag="satellite" aria-pressed="false">Satellite</button><button data-drag="sun" aria-pressed="false">Sun</button></div>
   <div class="group" role="group" aria-label="Wings"><button id="track" aria-pressed="true">Track sun</button><button id="fold">Fold wings</button><button id="spin" aria-pressed="false">Free spin</button><button id="move" aria-pressed="false">Move wings</button></div>
   <div class="group" role="group" aria-label="Point the eye"><button id="faceSun">Face sun</button><button id="faceEarth">Face Earth</button></div>
-  <div class="group" role="group" aria-label="Camera"><button id="eye" aria-pressed="false">Eye camera</button><button id="photo">Take photo</button><button id="ar" hidden>See in AR</button></div>
+  <div class="group" role="group" aria-label="Camera"><button id="eye" aria-pressed="false">Eye camera</button><button id="photo">Take photo</button><span id="ar" class="ar" hidden>See in AR<a href="desk.usdz"><img src="ar.png" alt="See in AR"></a></span></div>
   <div class="group"><button id="real" aria-pressed="false">Real time</button><button id="pause">Pause orbit</button><button id="reset">Reset</button><button id="help" class="keyhint" aria-pressed="false">Keys</button></div>
 </footer>
 <dl id="keys" hidden>
@@ -92,6 +97,7 @@ input:focus-visible{outline:2px solid #7fe9ff;outline-offset:2px;border-radius:6
     <input type="range" id="rightAngle" min="-180" max="180" step="1" value="0" aria-label="Right wing angle"></fieldset>
   <button id="limits" aria-pressed="false">Real limits</button><p>The real wings only twist, and stop at 160°.</p>
 </section>
+<p id="note" role="status" hidden><span></span> <a></a><button aria-label="Close">Close</button></p>
 <div id="flash"></div>
 <div id="load"><div id="loadText">Loading the satellite</div><progress id="bar" max="1" value="0"></progress></div>
 <script type="module" src="main.js"></script>

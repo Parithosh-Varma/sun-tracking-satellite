@@ -93,6 +93,11 @@ The orbit normally takes 2 minutes. **Real time** slows it to 92 minutes, as in 
 
 **On a phone, See in AR puts the desk model on your real desk at its true size**, 66 cm across, with the wings slowly tracking. It opens the AR viewer built into iPhone and Android, so there is nothing to install on most phones. It only works from the live page, because phones need a secure (https) address.
 
+<p align="center">
+  <img src="media/ar-preview.jpg" width="320" alt="Phone screen showing the satellite standing on a desk in front of a monitor">
+  <br><em>Simulated preview of the AR view, rendered from the same model. Not a phone photo.</em>
+</p>
+
 The rivets, wiring, foil and lens are added for looks. Sizes and distances are not to scale, and the percentages are simulated. They include the body's shadow on the wings, treating the body as a plain block.
 
 Earth pictures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, from NASA imagery) and [three-globe](https://github.com/vasturiano/three-globe).
