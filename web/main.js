@@ -121,6 +121,20 @@ function setDrag(v) {
   drag = v; controls.enableRotate = v === 'view';
   document.querySelectorAll('[data-drag]').forEach(b => b.setAttribute('aria-pressed', b.dataset.drag === v));
 }
+// Phones can place the life-size desk model in the room, using the AR viewer built into iPhone or Android
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const android = /Android/.test(navigator.userAgent), arLink = document.createElement('a');
+$('ar').hidden = !(android || ios && arLink.relList.supports('ar'));
+$('ar').addEventListener('click', () => {
+  if (ios) {                                  // Safari opens AR only from a link holding a single picture
+    arLink.rel = 'ar'; arLink.href = 'desk.usdz#allowsContentScaling=0'; arLink.replaceChildren(new Image()); arLink.click();
+  } else {
+    const file = encodeURIComponent(new URL('desk.glb', location.href)), back = encodeURIComponent(location.href.split('#')[0]);
+    location.href = `intent://arvr.google.com/scene-viewer/1.0?file=${file}&mode=ar_preferred&resizable=false&title=Sun-tracking%20satellite`
+      + `#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${back};end;`;
+  }
+});
+
 // The wing panel
 function showHand(h) {
   const box = $(h.name), max = LIMIT[h.axis];

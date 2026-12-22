@@ -4,7 +4,7 @@ A 3D-printable sci-fi satellite for the desk. Its two solar wings are designed t
 
 <p align="center">
   <img src="media/concept-space.jpg" width="820" alt="Concept image of the satellite above the Earth">
-  <br><em>AI-enhanced concept image based on my CAD model, not a photo. The foil, wiring and glass lens are artistic additions, and it was made before the wings got their arms.</em>
+  <br><em>AI-enhanced concept image based on my CAD model, not a photo. The foil, metal fittings and glass lens are artistic additions.</em>
 </p>
 
 **[Fly it yourself](#fly-it-in-your-browser):** steer the satellite, move the sun and look through its camera in 3D.
@@ -91,6 +91,8 @@ The orbit normally takes 2 minutes. **Real time** slows it to 92 minutes, as in 
 
 **Move wings** gives each wing its own axis and angle: twist (along the wing), swing (forward and back) or tilt (up and down). The limits keep the parts from touching, checked against the CAD. Only twist exists on the real satellite.
 
+**On a phone, See in AR puts the desk model on your real desk at its true size**, 66 cm across, with the wings slowly tracking. It opens the AR viewer built into iPhone and Android, so there is nothing to install on most phones. It only works from the live page, because phones need a secure (https) address.
+
 The rivets, wiring, foil and lens are added for looks. Sizes and distances are not to scale, and the percentages are simulated. They include the body's shadow on the wings, treating the body as a plain block.
 
 Earth pictures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, from NASA imagery) and [three-globe](https://github.com/vasturiano/three-globe).
@@ -159,6 +161,6 @@ The model assumes SG90 servos, 68 x 37 mm solar cells and a 37 mm LED ring. Meas
 | `stl/` | Printable parts |
 | `simulation/` | Firmware and Wokwi circuit |
 | `test/` | Runs the firmware's tracking code against a simulated lamp |
-| `web/` | Interactive 3D page; `build_model.py` repacks the CAD parts for it |
+| `web/` | Interactive 3D page; `build_model.py` repacks the CAD parts for it, `build_ar.py` (Blender) makes the AR models |
 | `render/` | Blender scripts, renders and the three early concepts |
 | `media/` | Concept image, and CAD, simulation and web page screenshots |

@@ -27,6 +27,7 @@ footer{position:fixed;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-in
 .group{display:flex;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:3px}
 .group span{padding:0 6px 0 12px;color:var(--soft);font-size:15px}
 button{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-radius:9px;min-height:42px;padding:0 13px;cursor:pointer;white-space:nowrap}
+button[hidden]{display:none}
 button:hover{background:rgb(255 255 255/.12)}
 button[aria-pressed=true]{background:var(--ink);color:#0c0f14}
 button:focus-visible{outline:2px solid #7fe9ff;outline-offset:2px}
@@ -72,7 +73,7 @@ input:focus-visible{outline:2px solid #7fe9ff;outline-offset:2px;border-radius:6
     <button data-drag="view" aria-pressed="true">View</button><button data-drag="satellite" aria-pressed="false">Satellite</button><button data-drag="sun" aria-pressed="false">Sun</button></div>
   <div class="group" role="group" aria-label="Wings"><button id="track" aria-pressed="true">Track sun</button><button id="fold">Fold wings</button><button id="spin" aria-pressed="false">Free spin</button><button id="move" aria-pressed="false">Move wings</button></div>
   <div class="group" role="group" aria-label="Point the eye"><button id="faceSun">Face sun</button><button id="faceEarth">Face Earth</button></div>
-  <div class="group" role="group" aria-label="Camera"><button id="eye" aria-pressed="false">Eye camera</button><button id="photo">Take photo</button></div>
+  <div class="group" role="group" aria-label="Camera"><button id="eye" aria-pressed="false">Eye camera</button><button id="photo">Take photo</button><button id="ar" hidden>See in AR</button></div>
   <div class="group"><button id="real" aria-pressed="false">Real time</button><button id="pause">Pause orbit</button><button id="reset">Reset</button><button id="help" class="keyhint" aria-pressed="false">Keys</button></div>
 </footer>
 <dl id="keys" hidden>
